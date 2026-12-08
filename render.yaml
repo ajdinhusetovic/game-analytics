@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: game-analytics
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: ROBLOX_UNIVERSE_ID
+        sync: false
+      - key: INGEST_KEY
+        generateValue: true
+      - key: DASHBOARD_TOKEN
+        generateValue: true
