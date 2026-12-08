@@ -4,6 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm ci && npm run build
+    # Apply migrations separately before deploying this version. Free services have no pre-deploy hook.
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:

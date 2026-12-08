@@ -40,7 +40,7 @@ The SDK observes PlayerAdded/PlayerRemoving, batches heartbeats every 30 seconds
 
 ## Metrics
 
-- Window: visits **started in the last 24 hours**, up to 10,000, in the selected environment.
+- Window: visits **started in the last 24 hours**, in the selected environment. Reporting uses SQL aggregates without a 10,000-session cap.
 - Session: one server visit. Teleports may produce separate sessions.
 - Live players: distinct player IDs with an unfinished visit seen within two minutes, within the reporting window. Estimated; extremely long visits can fall outside the window.
 - Average / median duration: completed visits only. Server-reported elapsed seconds, not processing delay.
@@ -87,10 +87,49 @@ The frontend uses SIGNAL as a working display name. Hash-based routes cover Over
 - Setup: download the existing session SDK configured locally in the browser. Milestone calls are marked planned and are not supported by the current SDK.
 - Settings: browser-local display preferences, session-scoped dashboard token, and proposed pricing. No checkout, account provisioning or billing is enabled.
 
-Only the last-24-hours session overview is backed by live reporting. Other connected-game pages explain the missing instrumentation. Example data is never submitted to the API. Dashboard token and ingestion credentials are never stored in localStorage.
+The 24-hour, 7-day and 30-day session overview and previous-period comparisons are backed by live reporting. Other connected-game pages explain the missing instrumentation. Example data is never submitted to the API. Dashboard token and ingestion credentials are never stored in localStorage.
 
 Validation: TypeScript and production build; manual mobile navigation and desktop checks for journey selection, release baseline changes, retention cell inspection, session search/details, guided setup, pricing disclosure and switching back to PostgreSQL data.
 
 ## Product scope
 
 The workspace serves Roblox games across genres. Default overview and release metrics use sessions, early departures and retention. Example journeys use generic developer-defined milestones; they are not automatically detected universal gameplay events. Setup starts with a custom journey, with optional trivia, obby, tycoon and simulator templates. AI-generated analyses and AI features are out of scope for the current build.
+
+## Reliable reporting and collection (phase 1)
+
+- `npm run db:migrate` applies checksummed, versioned migrations in one transaction with an advisory lock. The original bootstrap is safely adopted when already installed. Never edit an applied SQL file; add the next numbered migration.
+- Real ranges: rolling 24 hours, 7 days and 30 days, selected by **session start**. Adjacent previous periods use the same length. Buckets use UTC, including partial first/current buckets. Null duration metrics mean no confirmed completed visits; they are not zero.
+- Average, exact median and early-departure rate are calculated from completed sessions in PostgreSQL. Active/interrupted sessions are excluded. A visit is still one Roblox server visit, not an experience-wide teleport chain.
+- Live players: distinct players in unfinished sessions with gameplay received in the last two minutes of **event time**, independent of historical start date. A late upload does not revive old gameplay. Allow up to 30 seconds of sender clock skew; reject events older than 24 hours.
+- Event occurrence and upload receipt have separate timestamps. The UI shows both, plus report generation time. Old bootstrap rows are marked legacy; a new trusted event upgrades their event timestamp, but they never look live solely because of an old receipt timestamp.
+- Reports flag insufficient tracking history and legacy timestamps. Previous periods without completed sessions show no comparison. First collection time persists even after old detail expires.
+- `GET /api/sessions` supports environment, range, status, player/session substring search, limit (1–100) and opaque keyset cursors. Cursors expire after 24 hours and are bound to filters. Newest page auto-refreshes; later pages pause refresh. This is not a frozen transactional snapshot across requests: durations/statuses may change as gameplay arrives.
+- API batches are durably acknowledged after commit. Invalid individual schemas/times are acknowledged as rejected so they cannot poison the queue. Identity conflicts roll back the batch; the SDK splits conflicts/oversized batches to isolate a bad event. Duplicates do not change activity or upload freshness.
+- Session detail retention is 90 days; deduplication receipts are retained for two days (longer than the accepted replay window). The running service performs bounded cleanup hourly, not at startup. `npm run db:cleanup` runs one bounded pass manually. Larger backlogs drain over subsequent passes. This is the current private-pilot policy, not paid-plan enforcement.
+- SDK retries network errors, 408/429/5xx and malformed acknowledgements with backoff; honors bounded Retry-After seconds; stops on authentication/wrong endpoint errors; removes permanently rejected data with warnings. Queue overflow and shutdown deadline failures are explicitly logged. Delivery is best effort, not guaranteed across crashes.
+
+### Verification commands
+
+```sh
+npm test
+npm run build
+# PostgreSQL: TEST_DATABASE_URL is preferred. Otherwise explicitly opt into DATABASE_URL.
+RUN_DATABASE_TESTS=1 npm run test:db
+# Official luau CLI must be on PATH, or set LUAU_BIN to its absolute path.
+LUAU_BIN=/path/to/luau npm run test:sdk
+```
+
+The database test creates a uniquely named isolated schema, applies migrations, verifies SQL reporting/rollback/pagination/cleanup and removes only that test schema. It does not insert into the game's public tables. The Luau harness mocks services and scheduling: it verifies session lifecycle, retries, throttling, partial rejection, oversized batches, acknowledgements, shutdown deadlines and buffer limits. Real Roblox HTTP/shutdown behavior still requires the live test below.
+
+### Your first game test
+
+1. Before public exposure, replace both local development keys with separate random 32+ character secrets; keep `.env` private. Set `ROBLOX_UNIVERSE_ID` to your experience ID, not its place ID. It is still `0` unless you have updated it yourself.
+2. Deploy the API to HTTPS (Render config is provided; no deployment is performed automatically). Apply migrations before deploying this build. Set database and key environment variables on Render, with `NODE_ENV=production`.
+3. In Setup, use the HTTPS base address and the same ingestion key to download the current script. Paste it as a Script under ServerScriptService, then enable Allow HTTP Requests. Do not install it in ReplicatedStorage or a LocalScript.
+4. Use **Connected game**, your dashboard token, and **Studio testing** for a Studio Play test. Check Output for analytics warnings.
+5. Join, remain for at least 60–90 seconds, leave/stop, wait for the dashboard refresh. Expect one confirmed visit with approximately that duration if the final upload succeeds. While playing, the visit should be active and the live count should include you.
+6. Rejoin. Expect a new session ID rather than extending the previous visit. Switching to Production should not include Studio visits.
+7. Publish and join through the Roblox client for the Production test. Check the same lifecycle. A hard crash may leave an interrupted visit; it must not become a confirmed zero-second session.
+8. Temporarily make the API unavailable while testing; restore it and confirm repeated uploads do not duplicate visits. A retry can arrive later but must not show old gameplay as live. Use an isolated test experience if intentionally interrupting servers.
+
+A one-day installation cannot provide a meaningful full-week baseline. Range queries work immediately over received sessions, and the UI marks incomplete historical coverage.

@@ -10,20 +10,17 @@ const ingestKey=process.env.INGEST_KEY || 'local-ingest-key';
 const dashboardToken=process.env.DASHBOARD_TOKEN || 'local-dashboard-token';
 if(production && (!process.env.DATABASE_URL || ingestKey==='local-ingest-key' || dashboardToken==='local-dashboard-token' || ingestKey.length<32 || dashboardToken.length<32)) throw new Error('Production requires DATABASE_URL and distinct INGEST_KEY / DASHBOARD_TOKEN secrets of at least 32 characters');
 if(ingestKey===dashboardToken) throw new Error('Use distinct ingestion and dashboard secrets');
-const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,max:5}):undefined;
+const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,max:5,connectionTimeoutMillis:10000,statement_timeout:15000}):undefined;
 const store=new Store(pool);
-if(!pool) {
-  for(let i=0;i<80;i++) {
-    const elapsedSeconds=45+(i*137)%1600;
-    const startedAt=new Date(Date.now()-i*17*60000).toISOString();
-    store.memory.set(String(i),{sessionId:`demo-${i}`,playerId:String(100000+i),universeId:process.env.ROBLOX_UNIVERSE_ID||'0',placeId:'0',serverId:'demo-server',environment:'production',startedAt,lastSeenAt:i<3?new Date().toISOString():new Date(Date.parse(startedAt)+elapsedSeconds*1000).toISOString(),elapsedSeconds,ended:i>=3});
-  }
-}
 const app=createApp(store,{ingestKey,dashboardToken,universeId:process.env.ROBLOX_UNIVERSE_ID||'0'});
 if(existsSync(resolve('dist/index.html'))) {
   await app.register(staticPlugin,{root:resolve('dist')});
   app.setNotFoundHandler((req,reply)=>req.url.startsWith('/api/')?reply.code(404).send({error:'Not found'}):reply.sendFile('index.html'));
 }
-app.addHook('onClose',async()=>{await pool?.end();});
+let cleaning=false;
+const cleanup=async()=>{if(cleaning)return;cleaning=true;try{await store.cleanup();}catch{app.log.error('Retention cleanup failed; will retry next hour');}finally{cleaning=false;}};
+// No startup deletion; first scheduled pass is one hour after startup.
+const cleanupTimer=setInterval(()=>{void cleanup();},3600000);cleanupTimer.unref();
+app.addHook('onClose',async()=>{clearInterval(cleanupTimer);await pool?.end();});
 for(const signal of ['SIGTERM','SIGINT']) process.on(signal,()=>{void app.close();});
 await app.listen({port:Number(process.env.PORT||3001),host:process.env.HOST||'127.0.0.1'});

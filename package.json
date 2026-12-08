@@ -9,8 +9,11 @@
     "dev:web": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build && tsup server/index.ts --format esm --out-dir dist-server --platform node --target node22",
     "start": "node dist-server/index.js",
-    "test": "tsx --test server/*.test.ts",
-    "db:migrate": "tsx server/migrate.ts"
+    "test": "node --import tsx --test server/app.test.ts server/reporting.test.ts",
+    "db:migrate": "node --import tsx server/migrate.ts",
+    "test:db": "node --import tsx --test server/postgres.test.ts",
+    "db:cleanup": "node --import tsx server/cleanup.ts",
+    "test:sdk": "node --import tsx server/sdk-test.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
