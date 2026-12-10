@@ -1,7 +1,7 @@
-import { offers } from './commerce-sample';
+import { offers } from '../data/commerce-sample';
 import { useState } from 'react';
-import { Badge, Icon, Metric, Panel, number } from './ui';
-import './insights.css';
+import { Badge, Icon, Metric, Panel, number } from '../components/ui';
+import '../styles/insights.css';
 type OfferKey = keyof typeof offers;
 
 export function PurchaseAnalysis() {

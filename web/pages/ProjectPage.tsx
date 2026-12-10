@@ -1,5 +1,5 @@
-import { Badge, Icon, Panel } from './ui';
-import './project.css';
+import { Badge, Icon, Panel } from '../components/ui';
+import '../styles/project.css';
 
 const capabilities = [
   {
@@ -17,8 +17,7 @@ const capabilities = [
   {
     name: 'Studio / Production separation',
     status: 'WORKING',
-    detail:
-      'Testing and published gameplay use separate environments. This deployment currently accepts one configured universe.',
+    detail: 'Testing and published gameplay use separate environments within each registered game.',
   },
   {
     name: 'Journeys, releases & retention',
@@ -33,10 +32,10 @@ const capabilities = [
       'Example item statistics, funnels and alert controls. No purchase data is collected and no notifications are sent.',
   },
   {
-    name: 'Multiple personal games',
-    status: 'PLANNED',
+    name: 'Accounts & multiple games',
+    status: 'WORKING',
     detail:
-      'An explicit game registry, per-game ingestion keys and an owner-only selector. No customer signup or subscriptions.',
+      'Invite-only accounts, a game registry with hashed per-game ingestion keys, key rotation and reports scoped to each game’s owner.',
   },
 ];
 const milestones = [
@@ -47,8 +46,8 @@ const milestones = [
   ],
   [
     '02',
-    'Connect my other games',
-    'Add an allowlisted game registry, scoped keys and a game selector while keeping one private owner dashboard. Test cross-game isolation.',
+    'Run it with a friend',
+    'Use Signal on two real games from separate accounts for several weeks. Fix what gets in the way before adding features.',
   ],
   [
     '03',
@@ -62,15 +61,15 @@ const milestones = [
   ],
 ];
 
-export function ProjectStatus() {
+export function ProjectPage() {
   return (
     <div className="project-status">
       <div className="context-note">
         <Icon name="shield" />
         <span>
-          <strong>Personal use, clear boundaries.</strong> Signal is a private analytics tool for my
-          own Roblox games. Example reports are available without a token; live data stays behind
-          the dashboard credential.
+          <strong>Personal use, clear boundaries.</strong> Signal is a small, invite-only analytics
+          tool for my own Roblox games and a friend’s. The example workspace needs no account; real
+          data is only visible to the owner of each game.
         </span>
       </div>
       <Panel
@@ -148,11 +147,11 @@ export function ProjectStatus() {
         <Panel title="Known limits">
           <div className="project-notes">
             <ul>
-              <li>One configured universe per deployment today.</li>
+              <li>All games share one server and one database; capacity is not benchmarked yet.</li>
               <li>Sessions are server visits; teleports can create new sessions.</li>
               <li>Session duration includes idle time; it is not an active-play estimate.</li>
               <li>SDK delivery is best effort across outages and shutdowns.</li>
-              <li>Shared owner token, not a public account system.</li>
+              <li>Invite-only accounts. A universe ID is not verified against Roblox ownership.</li>
             </ul>
             <p>
               Being a personal project does not remove hosting limits. Measure usage before
@@ -181,7 +180,7 @@ export function ProjectStatus() {
         <a className="button" href="#overview">
           Open dashboard <Icon name="arrow" size={15} />
         </a>
-        <a className="button" href="#setup">
+        <a className="button" href="#connect">
           Connect a game <Icon name="setup" size={15} />
         </a>
       </div>

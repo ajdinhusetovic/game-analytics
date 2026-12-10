@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Badge, Empty, Icon, Metric, Panel, number } from './ui';
-import { shopItems } from './commerce-sample';
+import { Badge, Empty, Icon, Metric, Panel, number } from '../components/ui';
+import { shopItems } from '../data/commerce-sample';
 
 export function ShopStats() {
   const [search, setSearch] = useState('');

@@ -202,14 +202,6 @@ code {
 .nav-link.active svg {
   color: #8eb6ff;
 }
-.nav-counter {
-  font: 13px var(--mono);
-  margin-left: auto;
-  padding: 2px 5px;
-  background: #2b3e5d;
-  border-radius: 3px;
-  color: #a9c4f5;
-}
 .sidebar-note {
   margin-top: auto;
   padding: 22px 12px 25px;
@@ -1763,130 +1755,6 @@ tbody tr:hover {
   flex-wrap: wrap;
   margin: 23px 0;
 }
-.save-toast {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 18px;
-  margin-top: 18px;
-  background: #1b3731;
-  border: 1px solid #3e6356;
-  border-radius: 5px;
-  font-size: 15px;
-  color: #a1d3c2;
-}
-.plan-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-bottom: 22px;
-}
-.plan {
-  padding: 24px 21px;
-}
-.plan.featured {
-  border-color: #587eb8;
-  background: linear-gradient(150deg, #23395b, #172130);
-}
-.plan h2 {
-  font: 500 32px 'Barlow Condensed';
-  margin: 20px 0 8px;
-}
-.plan > p {
-  font-size: 14px;
-  color: #88a3ca;
-}
-.plan-price {
-  font: 500 45px 'Barlow Condensed';
-  margin: 25px 0;
-}
-.plan-price > span {
-  font: 14px 'DM Sans';
-  color: #7896bf;
-  margin-left: 7px;
-}
-.plan ul {
-  list-style: none;
-  padding: 20px 0;
-  margin: 0;
-  border-top: 1px solid #334967;
-}
-.plan li {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 14px;
-  color: #a7bedf;
-  margin-bottom: 17px;
-}
-.plan li svg {
-  color: #7faff7;
-}
-.plan-footnote {
-  font: 12px var(--mono);
-  color: #738fb5;
-}
-.usage {
-  padding: 5px 22px 24px;
-}
-.usage > div:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  font-size: 18px;
-}
-.usage strong {
-  font-weight: 500;
-}
-.usage strong > span {
-  color: #6b8ab3;
-  font-size: 14px;
-}
-.usage-track {
-  height: 7px;
-  border-radius: 4px;
-  background: #23334d;
-  margin: 19px 0;
-}
-.usage-track > span {
-  display: block;
-  background: #6798fa;
-  height: 100%;
-  width: 37%;
-  border-radius: 4px;
-}
-.usage p {
-  font-size: 14px;
-  color: #7c9bc4;
-  line-height: 1.8;
-}
-.connect-state {
-  padding: 40px 25px;
-  max-width: 520px;
-  margin: auto;
-  color: #90b7f5;
-}
-.connect-state h2 {
-  font: 500 30px 'Barlow Condensed';
-  margin: 20px 0 12px;
-  color: #d4e2f6;
-}
-.connect-state p {
-  font-size: 15px;
-  line-height: 1.9;
-  color: #8aa5cc;
-}
-.connect-state label {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 15px;
-  margin: 24px 0 20px;
-}
-.connect-state input {
-  padding: 12px;
-}
 .mobile-menu {
   display: none;
 }
@@ -1984,18 +1852,6 @@ tbody tr:hover {
   }
   .insight-card p {
     min-height: 80px;
-  }
-  .plan-grid {
-    gap: 10px;
-  }
-  .plan {
-    padding: 20px 15px;
-  }
-  .plan .badge {
-    font-size: 11px;
-  }
-  .plan li {
-    font-size: 13px;
   }
   .page-heading {
     align-items: start;
@@ -2469,27 +2325,6 @@ tbody tr:hover {
     font-size: 12px;
     padding: 11px;
   }
-  .plan-grid {
-    grid-template-columns: 1fr;
-  }
-  .plan {
-    padding: 24px;
-  }
-  .plan > h2 {
-    font-size: 34px;
-  }
-  .plan .badge {
-    font-size: 12px;
-  }
-  .plan li {
-    font-size: 15px;
-  }
-  .plan ul {
-    padding-bottom: 4px;
-  }
-  .plan-price {
-    margin: 20px 0;
-  }
   .page-tabs {
     gap: 25px;
   }
@@ -2498,13 +2333,6 @@ tbody tr:hover {
   }
   .settings-form {
     padding: 0 16px 22px;
-  }
-  .usage {
-    padding: 0 16px 22px;
-  }
-  .usage > div:first-child {
-    align-items: start;
-    flex-direction: column;
   }
   .settings-form .muted {
     font-size: 13px;
@@ -2542,9 +2370,6 @@ tbody tr:hover {
   }
   .context-note.compact {
     font-size: 13px;
-  }
-  .connect-state {
-    padding: 30px 20px;
   }
   .verification {
     padding: 25px 5px;
@@ -2821,23 +2646,6 @@ tbody tr:hover {
 .milestone-guide > div {
   flex-wrap: wrap;
 }
-.plan li {
-  align-items: start;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.plan li svg {
-  margin-top: 4px;
-}
-.plan .badge {
-  font-size: 11px;
-}
-.plan-price > span {
-  font-size: 14px;
-}
-.plan-footnote {
-  font-size: 12px;
-}
 .modal dd {
   font-size: 13px;
 }
@@ -2869,14 +2677,6 @@ footer > span:last-child {
   }
   .release-mini {
     max-width: 460px;
-  }
-  .plan-grid {
-    grid-template-columns: 1fr;
-  }
-  .plan ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
   }
   .sidebar-note p {
     font-size: 12px;
@@ -3253,21 +3053,6 @@ footer > span:last-child {
   .settings-form .muted {
     font-size: 13px;
   }
-  .plan ul {
-    display: block;
-  }
-  .plan li {
-    font-size: 15px;
-  }
-  .plan .badge {
-    font-size: 11px;
-  }
-  .usage strong > span {
-    font-size: 13px;
-  }
-  .usage p {
-    font-size: 14px;
-  }
   .modal dd {
     font-size: 12px;
   }
@@ -3276,16 +3061,6 @@ footer > span:last-child {
   }
   .verification p {
     font-size: 15px;
-  }
-  .connect-state p,
-  .connect-state label {
-    font-size: 15px;
-  }
-  .connect-state input {
-    font-size: 16px;
-  }
-  .plan-price > span {
-    font-size: 14px;
   }
   footer,
   footer > span:last-child {

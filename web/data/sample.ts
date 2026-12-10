@@ -1,4 +1,4 @@
-import type { Overview } from '../shared/contracts';
+import type { Overview } from '../../shared/contracts';
 export const steps = [
   { id: 'joined', name: 'Joined game', event: 'session_start', count: 1240, seconds: 0 },
   { id: 'started', name: 'Gameplay started', event: 'gameplay_started', count: 1087, seconds: 28 },
@@ -86,7 +86,6 @@ export function sampleOverview(range: string): Overview & { previousAverageSecon
     joins: range === '24h' ? base[i] : 1180 + ((i * 173) % 890),
   }));
   return {
-    mode: 'demo',
     livePlayers: 84,
     ...summary,
     activeSessions: 84,
