@@ -1,142 +1,162 @@
 # Signal — personal game analytics
 
-A private analytics dashboard for my own Roblox games, built to answer a practical question: **what happened while people played, without waiting for a delayed report?**
+A small analytics dashboard for Roblox games, built to answer a practical question: **what happened while people played, without waiting for a delayed report?**
 
-Signal combines a Luau SDK, a TypeScript/Fastify ingestion API, PostgreSQL reporting and a React dashboard. It is also a portfolio project demonstrating reliable event handling, SQL reporting and an explicit distinction between real data and design previews.
-
-**Current scope:** one configured Roblox universe per deployment, with Studio and Production kept separate. No customer signup, subscription plans or billing. Multi-game support for the same owner is a planned milestone, not an implemented feature.
+Signal combines a server-side Luau SDK, a TypeScript/Fastify ingestion API, PostgreSQL reporting and a React dashboard. It runs as one invite-only workspace: I use it for my own games and a friend uses it for theirs, each from their own account. It is also a portfolio project about reliable event handling, SQL reporting and an honest line between real data and design previews.
 
 ## What is implemented
 
-- Automatic join, heartbeat and leave collection from a server-side Luau script.
-- Authenticated ingestion, bounded payloads, schema/time validation and partial rejection acknowledgements.
-- Transactional PostgreSQL writes and scoped event deduplication. Delayed or out-of-order events cannot reopen completed sessions or make old gameplay look live.
-- Separate gameplay and upload timestamps, with collection freshness and incomplete-history warnings.
-- SQL-based averages, exact medians, early-departure rates and distinct live-player estimates.
-- Rolling 24-hour, 7-day and 30-day views with adjacent previous-period comparisons.
-- Searchable session history with server-side filtering and keyset pagination.
-- Checksummed database migrations and bounded retention cleanup.
-- API/reporting tests, isolated PostgreSQL integration tests and a mocked Luau SDK harness.
+- **Collection.** A server Script sends joins, 30-second heartbeats and leaves in batches of up to 100, with a bounded queue, retries with backoff and best-effort shutdown flushing.
+- **Reliable ingestion.** Schema, payload-size and timestamp validation; partial rejection acknowledgements; transactional writes; event-ID deduplication. Delayed, repeated or out-of-order events cannot reopen a finished session or make old gameplay look live.
+- **Reporting.** SQL-calculated average and exact median duration, early departures and live players; 24-hour, 7-day and 30-day ranges with previous-period comparisons; searchable session history with keyset pagination; Studio and Production kept apart.
+- **Accounts and games.** Invite-only accounts. Each user registers games from the dashboard and gets a per-game ingestion key and a pre-configured script. Keys are hashed, scoped to one universe and rotatable. Reports are only visible to the game's owner.
+- **Operations.** Checksummed migrations, bounded retention cleanup, data-freshness and incomplete-history indicators.
+- **Tests.** Unit tests, PostgreSQL integration tests on isolated schemas, and a mocked Luau SDK harness.
 
-Collection has been exercised in a published Roblox game. This is not a claim of load-tested capacity or guaranteed delivery.
+Collection has been exercised in a published Roblox game. Throughput has **not** been load-tested yet.
 
-**Design previews only:** gameplay funnels, release comparisons, retention cohorts, shop statistics and alerts. These remain explicitly fictional and never write events to the API. The UI's **Project & roadmap** page describes the implementation boundary.
+**Design previews only:** player journeys and funnels, release comparisons, retention, purchases and alerts. They use clearly labeled fictional data and never write to the API.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Game[Roblox server / Luau SDK] -->|HTTPS batches + ingestion key| API[Fastify API]
-    API -->|Validated transactional writes| DB[(PostgreSQL / Supabase)]
-    Browser[React dashboard] -->|Read requests + owner token| API
-    DB -->|SQL aggregates and paginated sessions| API
+    Game[Roblox server / Luau SDK] -->|HTTPS batches + game key| API[Fastify API]
+    API -->|Validated transactional writes| DB[(PostgreSQL)]
+    Browser[React dashboard] -->|Login cookie| API
+    DB -->|SQL aggregates, paginated sessions| API
     API --> Browser
 ```
 
-The Node service can serve the built dashboard and API from the same origin. A separate frontend host is optional. PostgreSQL credentials never go to the browser or Roblox SDK. Supabase is used as hosted PostgreSQL; Supabase Auth is not implemented.
+One Node service serves both the API and the built dashboard from the same origin. Database credentials never reach the browser or the Roblox SDK.
+
+```text
+server/
+  index.ts           Startup: config, database pool, hourly cleanup
+  app.ts             Fastify app: error handling, rate limits, routes, static dashboard
+  config.ts          Environment variables (infrastructure only)
+  routes/            HTTP endpoints: ingest, auth, games, invites, health
+  ingest/            Batch validation, ingestion keys, transactional writes
+  reports/           Metric definitions, overview and session-browsing SQL
+  accounts/          Users, logins, invites, password and token hashing
+  games/             Game registry and ingestion keys
+  http/              Cookies, authentication, rate limiting, error responses
+  db/                Connection pool, transactions, migration runner
+  retention/         Bounded cleanup of expired rows
+web/
+  App.tsx            Auth gate, layout and page routing
+  api.ts             Typed API client
+  pages/             Working pages (overview, activity, connect, games, settings, project)
+  previews/          Design previews with fictional data
+  layout/ components/ hooks/ data/ styles/
+shared/contracts.ts  Types and validation shared by API, dashboard and tests
+sdk/                 Luau server script
+db/                  Versioned SQL migrations
+tests/               PostgreSQL integration tests and the SDK harness
+```
+
+## How accounts and games work
+
+1. **Owner account.** The first account needs the deployment's `SETUP_CODE` and becomes the workspace owner.
+2. **Invites.** The owner creates single-use invite codes (Settings → Invites, valid 7 days). Nobody can sign up without one.
+3. **Games.** Any user registers a game with its **universe ID** (`game.GameId`, not the place ID). Signal shows a new ingestion key once, with the script already filled in. A universe can only be registered once.
+4. **Uploads.** The script sends the key in `x-api-key`. The API looks up its SHA-256 hash and only accepts batches for that game's universe.
+
+Passwords are hashed with scrypt. Login tokens, invite codes and ingestion keys are random 128–256-bit values stored only as SHA-256 hashes. The login cookie is `HttpOnly`, `SameSite=Lax` and `Secure` in production, and changes are only accepted as JSON.
 
 ## Run locally
 
-Requires Node.js 22+ and npm.
+Requires Node.js 22+ and PostgreSQL (or Docker).
 
 ```sh
 npm ci
+docker compose up -d          # local PostgreSQL 16 on 127.0.0.1:5432
 cp .env.example .env
+npm run db:migrate
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal. The example workspace works without a dashboard credential. To read the local API, select **Connected game** and enter `local-dashboard-token`.
+Open the Vite URL, create the owner account with `SETUP_CODE` from `.env`, then register a game. Roblox servers cannot reach `localhost`, so live collection needs a deployed HTTPS address. The **example workspace** works without an account.
 
-Without `DATABASE_URL`, the API uses **empty, disposable in-memory storage**. It is not seeded with fictional sessions. The frontend example workspace has its own fixtures and never submits them. In-memory collection resets on restart and is not a durable deployment.
+## Deploy
 
-For a single-service build:
+`render.yaml` describes a single Render web service; any Node host with HTTPS works (for example a VPS behind Caddy).
 
-```sh
-npm run build
-npm start
-```
+1. Set `DATABASE_URL` to a PostgreSQL connection string. Follow your provider's TLS guidance; do not disable certificate verification.
+2. Set `SETUP_CODE` to a random value of at least 32 characters, `NODE_ENV=production`, `HOST=0.0.0.0` and `TRUST_PROXY=true` behind a proxy.
+3. Run `npm run db:migrate` from a trusted machine before starting a version with new migrations. The runner applies them in one transaction under an advisory lock and refuses changed files: add a new migration instead of editing one.
+4. Start the service, create the owner account, register your games and install their scripts.
 
-The service uses `PORT` (default 3001). The dashboard refreshes every 15 seconds.
+### Upgrading a deployment from before accounts
 
-## Configure PostgreSQL and a game
+Earlier versions authenticated one universe with `INGEST_KEY` and `ROBLOX_UNIVERSE_ID` and protected the dashboard with `DASHBOARD_TOKEN`.
 
-1. Set `DATABASE_URL` to a backend PostgreSQL connection string. Follow your provider's TLS guidance; do not disable certificate verification.
-2. Set `ROBLOX_UNIVERSE_ID` to the experience's universe ID, not its place ID. In Studio, `game.GameId` identifies the universe.
-3. Set distinct random `INGEST_KEY` and `DASHBOARD_TOKEN` values of at least 32 characters before deploying. Keep `.env` private.
-4. Run `npm run db:migrate` from a trusted environment. The migration runner applies versioned SQL transactionally under an advisory lock and rejects changed migration checksums. Add a new migration rather than editing an applied one.
-5. Deploy the service to HTTPS. `render.yaml` provides a deployment configuration. Set `NODE_ENV=production` and `HOST=0.0.0.0` on the host.
-
-Tables have RLS enabled with no browser policies. The trusted backend database connection must have the privileges needed for collection and reporting. This setup is not per-user database authorization.
+1. Keep `INGEST_KEY` and `ROBLOX_UNIVERSE_ID` set for now; installed scripts keep uploading.
+2. Run `npm run db:migrate`, add `SETUP_CODE` and `TRUST_PROXY=true`, remove `DASHBOARD_TOKEN`, and deploy.
+3. Create the owner account and register the same universe ID. Its existing history appears immediately.
+4. Install the script with the game's new key, then remove `INGEST_KEY` and `ROBLOX_UNIVERSE_ID`.
 
 ## Install the SDK
 
-In **Connect your game**, enter the public API base URL and ingestion key to download a configured script. Alternatively, edit the placeholders in `sdk/Analytics.server.luau`.
+In the dashboard, open **Games → Register a game**, then download the configured script. Put it in a **Script in ServerScriptService**, enable **Allow HTTP Requests**, publish and join. Never put the key in a LocalScript or ReplicatedStorage.
 
-Place it in a **Script in ServerScriptService**, enable **Allow HTTP Requests**, publish and join. Never put the ingestion key in a LocalScript or ReplicatedStorage. No in-game UI is created or changed.
-
-- Studio Play tests appear under **Studio testing**; published gameplay appears under **Production**.
-- The script sends heartbeats every 30 seconds, batches up to 100 events and keeps a bounded in-memory queue of 1,000 events.
-- Temporary failures use backoff and jitter. Permanent errors are rejected or stop collection with warnings instead of retrying forever.
+- Studio play tests appear under **Studio testing**; published gameplay under **Production**.
+- Temporary failures use backoff and jitter. A rejected key (`401`/`403`) stops collection with a warning in Output.
 - Shutdown flushing is best effort. Crashes and long outages can lose queued events.
-- Only session telemetry is implemented; the milestone examples in Setup are not callable SDK methods yet.
 
 ## Metric definitions
 
-| Metric                   | Definition                                                                                                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Session                  | One Roblox server visit. Leaving and rejoining creates another session; teleports may also create separate visits.                                              |
-| Historical window        | Visits whose start falls in the selected rolling 24-hour, 7-day or 30-day interval.                                                                             |
-| Live players             | Distinct players in unfinished sessions with recent gameplay event timestamps, independent of the historical start window. Estimated over the last two minutes. |
-| Average / median session | Confirmed completed visits only, using reported elapsed time. Includes idle time; not an active-play measurement.                                               |
-| Early departures         | Completed visits shorter than 60 seconds divided by completed visits.                                                                                           |
-| Interrupted              | Unfinished visit without a recent heartbeat. Excluded from completed-duration metrics.                                                                          |
-| Previous period          | Adjacent interval of the same length, with the same environment and definitions.                                                                                |
+| Metric                   | Definition                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Session                  | One Roblox server visit. Leaving and rejoining creates another session; teleports may also create separate visits.         |
+| Historical window        | Visits whose start falls in the selected rolling 24-hour, 7-day or 30-day interval.                                        |
+| Live players             | Distinct players in unfinished sessions with a gameplay event in the last two minutes, independent of the selected window. |
+| Average / median session | Completed visits only, using reported elapsed time. Includes idle time; not an active-play measurement.                    |
+| Early departures         | Completed visits shorter than 60 seconds divided by completed visits.                                                      |
+| Interrupted              | Unfinished visit without a recent heartbeat. Excluded from duration metrics.                                               |
+| Previous period          | The adjacent interval of the same length, with the same environment and definitions.                                       |
 
-Empty duration metrics are `null`, not zero. UTC chart buckets include partial edge buckets. Tracking coverage and legacy timestamp limitations are visible. An installation that began today cannot supply a full previous-week baseline.
+Empty duration metrics are `null`, not zero. Chart buckets are UTC. A report is marked partial when collection began inside the comparison window.
 
-D1/D7 retention is **not calculated by the backend yet**. Its examples use UTC calendar days and fully observed cohorts. Future first-seen tracking must distinguish “first seen by Signal” from “first-ever player.”
+## API
 
-## API surface
+| Endpoint                                     | Access                 | Purpose                                         |
+| -------------------------------------------- | ---------------------- | ----------------------------------------------- |
+| `GET /api/health`                            | Public                 | Process liveness (does not probe the database). |
+| `POST /api/events`                           | Game key (`x-api-key`) | Versioned batch ingestion for that game.        |
+| `GET /api/auth/setup-status`, `GET /me`      | Public                 | Whether the owner account exists; current user. |
+| `POST /api/auth/register`, `login`, `logout` | Public / signed in     | Accounts and login cookie.                      |
+| `GET`, `POST /api/games`                     | Signed in              | List or register games.                         |
+| `PATCH`, `DELETE /api/games/:id`             | Game owner             | Rename, or delete with all collected data.      |
+| `POST /api/games/:id/key`                    | Game owner             | Issue a new ingestion key; the old one stops.   |
+| `GET /api/games/:id/overview`, `sessions`    | Game owner             | Aggregated report and paginated sessions.       |
+| `GET`, `POST`, `DELETE /api/invites`         | Workspace owner        | Invite codes.                                   |
 
-| Endpoint            | Access                 | Purpose                                                             |
-| ------------------- | ---------------------- | ------------------------------------------------------------------- |
-| `GET /api/health`   | Public                 | Process health and storage mode; not a database connectivity probe. |
-| `POST /api/events`  | `x-api-key`            | Versioned batch ingestion for the configured universe.              |
-| `GET /api/overview` | Bearer dashboard token | Aggregated metrics by environment and range.                        |
-| `GET /api/sessions` | Bearer dashboard token | Filtered session records and opaque pagination cursors.             |
+Ingestion accepts events up to 24 hours old and 30 seconds in the future, acknowledges after commit and reports rejected events by index. Pagination cursors expire after 24 hours and are bound to their filters.
 
-The ingestion path accepts events up to 24 hours old and 30 seconds into the future. Successful writes are acknowledged after commit. Rejected individual events have explicit acknowledgement indices; identity conflicts roll back the batch. Pagination cursors expire after 24 hours and are bound to their filters. Pagination is not a frozen snapshot of changing session status.
+## Limits and known gaps
 
-## Data retention and operational limits
-
-- Session details: **90 days**. Retry receipts: **2 days**, longer than the accepted replay window.
-- The running server performs one bounded cleanup per hour, with no deletion at startup. Sleeping services do not run that timer. `npm run db:cleanup` runs one bounded pass manually.
-- Each cleanup pass removes at most 10,000 expired rows per table. Sustained receipt creation above the cleanup drain rate requires a different policy or implementation.
-- The API uses a five-connection database pool and per-process IP throttling. This is not distributed rate limiting or a validated traffic-capacity guarantee.
-- A shared owner credential protects real reports. It is stored in browser sessionStorage. This is a personal tool, not a public multi-user service.
-- Raw player IDs are currently stored in the private database. Never expose session records, credentials or database dumps in a portfolio demo. Per-game pseudonymization and deletion tooling are roadmap work.
-- Delivery is best effort. Maintain database backups independently, monitor hosting usage, and load-test before connecting a busy game.
+- **Shared capacity.** All games share one server and one database. Each event currently costs two queries; batching them is the next milestone.
+- **Rate limits are per process.** Uploads: 120 requests/minute per game server and 6,000 per game. Dashboard: 300 requests/minute per IP. Login and sign-up: 10 attempts per IP every 5 minutes.
+- **Universe ownership is not verified** against Roblox. Registration is invite-only and each universe can only be registered once.
+- **Retention.** Session details: 90 days. Retry receipts: 2 days. Cleanup runs hourly while the server is up, at most 10,000 rows per table per pass; `npm run db:cleanup` runs it on demand.
+- **Privacy.** Raw Roblox user IDs are stored. Never expose session records, credentials or database dumps in a public demo; pseudonymization is roadmap work.
 
 ## Verification
 
 ```sh
-npm test
-npm run build
+npm test                 # unit tests, no database needed
+npm run build            # type check, dashboard and server bundles
 
-# Use a dedicated local/test database where possible.
-# Tests create and drop only a uniquely named isolated schema.
-TEST_DATABASE_URL=postgresql://... npm run test:db
-# Explicitly allow the configured DATABASE_URL if no test URL is provided:
-RUN_DATABASE_TESTS=1 npm run test:db
+# Integration tests create and drop a uniquely named schema per test file.
+TEST_DATABASE_URL=postgresql://signal:signal@127.0.0.1:5432/signal npm run test:db
 
 # Official Luau CLI required; mocked Roblox services, no live gameplay.
 LUAU_BIN=/absolute/path/to/luau npm run test:sdk
 ```
 
-GitHub Actions is configured to build and run API/reporting tests and PostgreSQL integration tests against a temporary PostgreSQL service. The Luau harness remains an explicit local check. A configured workflow is not evidence of a successful remote run.
+GitHub Actions runs the unit tests, the build and the integration tests against a temporary PostgreSQL service.
 
-Manual end-to-end check: join a published game, observe an active visit, leave and inspect the completed duration, then rejoin and confirm a new session. Check Studio isolation, delayed retries, and interrupted sessions separately. Never deliberately disrupt a public game for a test.
+## Roadmap
 
-## Personal roadmap and portfolio
-
-See [the roadmap](docs/ROADMAP.md) for the ordered milestones and honest résumé wording. The next technical milestone is measuring and improving collection efficiency, followed by support for multiple games under one private owner dashboard. Billing, public signup and AI summaries are outside this personal scope.
+See [docs/ROADMAP.md](docs/ROADMAP.md). Next: measure the collection pipeline with a reproducible load test, then batch writes and reduce heartbeat storage based on the results.

@@ -4,7 +4,8 @@ services:
     runtime: node
     plan: free
     buildCommand: npm ci && npm run build
-    # Apply migrations separately before deploying this version. Free services have no pre-deploy hook.
+    # Free services have no pre-deploy hook: run `npm run db:migrate` before deploying a
+    # version that adds a migration.
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -14,11 +15,10 @@ services:
         value: production
       - key: HOST
         value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: 'true'
       - key: DATABASE_URL
         sync: false
-      - key: ROBLOX_UNIVERSE_ID
-        sync: false
-      - key: INGEST_KEY
-        generateValue: true
-      - key: DASHBOARD_TOKEN
+      # Read the generated value in the Render dashboard to create the owner account.
+      - key: SETUP_CODE
         generateValue: true

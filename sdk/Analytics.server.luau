@@ -1,5 +1,6 @@
--- Install as a Script in ServerScriptService; enable Allow HTTP Requests.
--- Only session telemetry is collected. Keep this script and key server-side.
+-- Install as a Script in ServerScriptService and enable Allow HTTP Requests.
+-- Collects session telemetry only. Keep this script and its ingestion key server-side.
+-- Download it pre-configured from the Signal dashboard: Games → Register a game.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")

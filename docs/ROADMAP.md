@@ -1,6 +1,8 @@
 # Personal project roadmap
 
-Signal is now a tool for my own games and a portfolio project. The goal is a small set of correct, useful reports with engineering decisions that can be explained and verified. No subscriptions or customer onboarding are required.
+Signal is a tool for my own games, a friend's games, and a portfolio project. The goal is a small set of correct, useful reports with engineering decisions that can be explained and verified. No subscriptions or public signup.
+
+The plan: use it on two real games for several weeks. Only if we both keep opening it after updates does a small invite-only beta make sense.
 
 ## 1. Establish a measured collection budget
 
@@ -12,15 +14,14 @@ Signal is now a tool for my own games and a portfolio project. The goal is a sma
 
 Done when a reproducible benchmark documents its machine, database, workload, results and limitations. Do not present assumed byte counts or peak CCU as measured capacity.
 
-## 2. Support multiple personal games
+## 2. Multiple games and accounts — done
 
-- Owner-configured game registry with universe IDs, display names and separate ingestion keys.
-- An authenticated game selector and explicitly game-scoped reports.
-- Tests proving one game's key cannot write to another and that reports never mix game data.
-- Keep the owner dashboard private; no signup, organizations or subscription entitlements.
-- Add per-game pseudonymous player identifiers and a deletion path, with a deliberate migration strategy for existing data.
+- Invite-only accounts; the first account is the owner and creates invites.
+- A game registry with display names, universe IDs and hashed, rotatable per-game ingestion keys.
+- A game selector and game-scoped reports; another user's game reads as not found.
+- Integration tests proving a key cannot write to another universe and users cannot read each other's games.
 
-Done when two real games can collect concurrently and be inspected independently from the same dashboard.
+Still open: per-game pseudonymous player identifiers and a player-deletion path, with a deliberate migration for existing data.
 
 ## 3. Record builds and named releases
 
@@ -53,6 +54,8 @@ Keep evidence concrete: architecture, contracts, migration strategy, tests, benc
 Résumé wording supported by the existing implementation:
 
 > Built Signal, a full-stack game analytics application using React, TypeScript, Fastify, PostgreSQL and a Luau SDK; implemented transactional event ingestion, retry deduplication, SQL-based reporting and paginated session history.
+
+> Added invite-only accounts and a multi-game registry with hashed, universe-scoped ingestion keys, scrypt password hashing and cookie sessions, covered by end-to-end API tests against PostgreSQL.
 
 > Added checksummed database migrations, API/reporting tests, isolated PostgreSQL integration tests and a mocked SDK harness to verify delayed uploads, session lifecycle and failure handling.
 
