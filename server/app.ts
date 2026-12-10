@@ -1,104 +1,59 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import staticFiles from '@fastify/static';
 import Fastify from 'fastify';
-import { timingSafeEqual } from 'node:crypto';
-import { z } from 'zod';
-import { envelopeSchema, eventSchema } from '../shared/contracts.js';
-import { Store, SessionConflict } from './store.js';
-function matches(value: unknown, secret: string) {
-  if (typeof value !== 'string') return false;
-  const a = Buffer.from(value),
-    b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-const reportQuery = z.object({
-  environment: z.enum(['production', 'studio']).default('production'),
-  range: z.enum(['24h', '7d', '30d']).default('24h'),
-});
-const browseQuery = reportQuery.extend({
-  status: z.enum(['all', 'Active', 'Completed', 'Interrupted']).default('all'),
-  search: z.string().trim().max(64).default(''),
-  limit: z.coerce.number().int().min(1).max(100).default(25),
-  cursor: z.string().max(2000).optional(),
-});
-export function createApp(
-  store: Store,
-  config: { ingestKey: string; dashboardToken: string; universeId: string },
-) {
-  const app = Fastify({ logger: process.env.NODE_ENV !== 'test', bodyLimit: 128 * 1024 });
-  const requests = new Map<string, { count: number; until: number }>();
-  app.addHook('onRequest', async (req, reply) => {
-    if (req.url === '/api/health') return;
-    if (requests.size >= 10000)
-      for (const [key, value] of requests) if (value.until < Date.now()) requests.delete(key);
-    const value = requests.get(req.ip);
-    if (!value || value.until < Date.now()) {
-      if (requests.size >= 10000)
-        return reply.code(429).header('Retry-After', '60').send({ error: 'Too many requests' });
-      requests.set(req.ip, { count: 1, until: Date.now() + 60000 });
-      return;
-    }
-    if (++value.count > 180)
-      return reply.code(429).header('Retry-After', '60').send({ error: 'Too many requests' });
+import type { Config } from './config.js';
+import type { Database } from './db/pool.js';
+import { registerAuthentication } from './http/auth.js';
+import { HttpError, registerErrorHandler } from './http/errors.js';
+import { RateLimiter } from './http/rate-limit.js';
+import { authRoutes } from './routes/auth.js';
+import { gameRoutes } from './routes/games.js';
+import { healthRoutes } from './routes/health.js';
+import { ingestRoutes } from './routes/ingest.js';
+import { inviteRoutes } from './routes/invites.js';
+
+/** Dashboard API requests per IP address per minute. Ingestion has its own limits. */
+const DASHBOARD_REQUESTS_PER_MINUTE = 300;
+
+export async function buildApp(db: Database, config: Config) {
+  const app = Fastify({
+    logger: process.env.NODE_ENV !== 'test',
+    bodyLimit: 128 * 1024,
+    trustProxy: config.trustProxy,
   });
-  app.get('/api/health', async () => ({ status: 'ok', storage: store.pool ? 'postgres' : 'demo' }));
-  app.post('/api/events', async (req, reply) => {
-    if (!matches(req.headers['x-api-key'], config.ingestKey))
-      return reply.code(401).send({ error: 'Invalid ingestion key' });
-    const envelope = envelopeSchema.safeParse(req.body);
-    if (!envelope.success) return reply.code(400).send({ error: 'Invalid batch envelope' });
-    if (envelope.data.universeId !== config.universeId)
-      return reply.code(403).send({ error: 'Universe is not configured for this key' });
-    const now = new Date();
-    const valid = [];
-    const rejected: { index: number; reason: string }[] = [];
-    for (const [index, value] of envelope.data.events.entries()) {
-      const parsed = eventSchema.safeParse(value);
-      if (!parsed.success) {
-        rejected.push({ index, reason: 'Invalid event schema' });
-        continue;
-      }
-      const time = Date.parse(parsed.data.occurredAt);
-      if (time > +now + 30000 || time < +now - 86400000) {
-        rejected.push({ index, reason: 'Event outside accepted time window' });
-        continue;
-      }
-      valid.push(parsed.data);
-    }
-    try {
-      const result = valid.length
-        ? await store.ingest({ ...envelope.data, events: valid }, now)
-        : { inserted: 0, duplicates: 0 };
-      return {
-        acknowledged: true,
-        accepted: valid.length,
-        ...result,
-        rejected,
-        receivedAt: now.toISOString(),
-      };
-    } catch (error) {
-      if (error instanceof SessionConflict)
-        return reply.code(409).send({ error: 'Session identity conflict. Batch was not stored.' });
-      throw error;
+  registerErrorHandler(app);
+
+  const dashboardLimiter = new RateLimiter(DASHBOARD_REQUESTS_PER_MINUTE, 60_000);
+  app.addHook('onRequest', async (request, reply) => {
+    const { url } = request;
+    if (!url.startsWith('/api/') || url === '/api/health' || url.startsWith('/api/events')) return;
+    const check = dashboardLimiter.hit(request.ip);
+    if (!check.allowed) {
+      reply.header('retry-after', String(check.retryAfterSeconds));
+      throw new HttpError(429, 'Too many requests');
     }
   });
-  app.get('/api/overview', async (req, reply) => {
-    if (!matches(req.headers.authorization, `Bearer ${config.dashboardToken}`))
-      return reply.code(401).send({ error: 'Dashboard token required' });
-    const parsed = reportQuery.safeParse(req.query);
-    if (!parsed.success) return reply.code(400).send({ error: 'Invalid report filters' });
-    return store.overview(config.universeId, parsed.data.environment, parsed.data.range);
-  });
-  app.get('/api/sessions', async (req, reply) => {
-    if (!matches(req.headers.authorization, `Bearer ${config.dashboardToken}`))
-      return reply.code(401).send({ error: 'Dashboard token required' });
-    const parsed = browseQuery.safeParse(req.query);
-    if (!parsed.success) return reply.code(400).send({ error: 'Invalid session filters' });
-    try {
-      return await store.browse(config.universeId, parsed.data.environment, parsed.data);
-    } catch (error) {
-      if (error instanceof Error && error.message === 'Invalid cursor')
-        return reply.code(400).send({ error: 'Invalid or expired pagination cursor' });
-      throw error;
-    }
-  });
+
+  registerAuthentication(app, db);
+  healthRoutes(app);
+  ingestRoutes(app, db, config);
+  authRoutes(app, db, config);
+  gameRoutes(app, db, config);
+  inviteRoutes(app, db);
+
+  // In production the same service serves the built dashboard.
+  const dashboard = resolve('dist');
+  if (existsSync(resolve(dashboard, 'index.html'))) {
+    await app.register(staticFiles, { root: dashboard });
+    app.setNotFoundHandler((request, reply) =>
+      request.url.startsWith('/api/')
+        ? reply.code(404).send({ error: 'Not found' })
+        : reply.sendFile('index.html'),
+    );
+  } else {
+    app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: 'Not found' }));
+  }
+
   return app;
 }

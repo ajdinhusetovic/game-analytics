@@ -1,0 +1,16 @@
+# Local PostgreSQL for development and integration tests:
+#   docker compose up -d
+#   DATABASE_URL=postgresql://signal:signal@127.0.0.1:5432/signal
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: signal
+      POSTGRES_PASSWORD: signal
+      POSTGRES_DB: signal
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - signal-data:/var/lib/postgresql/data
+volumes:
+  signal-data:
