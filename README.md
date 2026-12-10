@@ -82,15 +82,15 @@ Place it in a **Script in ServerScriptService**, enable **Allow HTTP Requests**,
 
 ## Metric definitions
 
-| Metric | Definition |
-| --- | --- |
-| Session | One Roblox server visit. Leaving and rejoining creates another session; teleports may also create separate visits. |
-| Historical window | Visits whose start falls in the selected rolling 24-hour, 7-day or 30-day interval. |
-| Live players | Distinct players in unfinished sessions with recent gameplay event timestamps, independent of the historical start window. Estimated over the last two minutes. |
-| Average / median session | Confirmed completed visits only, using reported elapsed time. Includes idle time; not an active-play measurement. |
-| Early departures | Completed visits shorter than 60 seconds divided by completed visits. |
-| Interrupted | Unfinished visit without a recent heartbeat. Excluded from completed-duration metrics. |
-| Previous period | Adjacent interval of the same length, with the same environment and definitions. |
+| Metric                   | Definition                                                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session                  | One Roblox server visit. Leaving and rejoining creates another session; teleports may also create separate visits.                                              |
+| Historical window        | Visits whose start falls in the selected rolling 24-hour, 7-day or 30-day interval.                                                                             |
+| Live players             | Distinct players in unfinished sessions with recent gameplay event timestamps, independent of the historical start window. Estimated over the last two minutes. |
+| Average / median session | Confirmed completed visits only, using reported elapsed time. Includes idle time; not an active-play measurement.                                               |
+| Early departures         | Completed visits shorter than 60 seconds divided by completed visits.                                                                                           |
+| Interrupted              | Unfinished visit without a recent heartbeat. Excluded from completed-duration metrics.                                                                          |
+| Previous period          | Adjacent interval of the same length, with the same environment and definitions.                                                                                |
 
 Empty duration metrics are `null`, not zero. UTC chart buckets include partial edge buckets. Tracking coverage and legacy timestamp limitations are visible. An installation that began today cannot supply a full previous-week baseline.
 
@@ -98,12 +98,12 @@ D1/D7 retention is **not calculated by the backend yet**. Its examples use UTC c
 
 ## API surface
 
-| Endpoint | Access | Purpose |
-| --- | --- | --- |
-| `GET /api/health` | Public | Process health and storage mode; not a database connectivity probe. |
-| `POST /api/events` | `x-api-key` | Versioned batch ingestion for the configured universe. |
-| `GET /api/overview` | Bearer dashboard token | Aggregated metrics by environment and range. |
-| `GET /api/sessions` | Bearer dashboard token | Filtered session records and opaque pagination cursors. |
+| Endpoint            | Access                 | Purpose                                                             |
+| ------------------- | ---------------------- | ------------------------------------------------------------------- |
+| `GET /api/health`   | Public                 | Process health and storage mode; not a database connectivity probe. |
+| `POST /api/events`  | `x-api-key`            | Versioned batch ingestion for the configured universe.              |
+| `GET /api/overview` | Bearer dashboard token | Aggregated metrics by environment and range.                        |
+| `GET /api/sessions` | Bearer dashboard token | Filtered session records and opaque pagination cursors.             |
 
 The ingestion path accepts events up to 24 hours old and 30 seconds into the future. Successful writes are acknowledged after commit. Rejected individual events have explicit acknowledgement indices; identity conflicts roll back the batch. Pagination cursors expire after 24 hours and are bound to their filters. Pagination is not a frozen snapshot of changing session status.
 
