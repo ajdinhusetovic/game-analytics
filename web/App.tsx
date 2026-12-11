@@ -155,7 +155,7 @@ export function App() {
   }
 
   const info = pageInfo(page);
-  const [eyebrow, title, description] = info.heading;
+  const [title, description] = info.heading;
   const example = preview ? sampleOverview(range) : null;
   const data = example ?? live.data;
 
@@ -186,9 +186,6 @@ export function App() {
               <strong>{info.name}</strong>
             </div>
             <div className="topbar-right">
-              <span className="roblox-mark" />
-              Roblox
-              <span className="vertical-line" />
               {user ? (
                 <button className="text-button" onClick={() => void workspace.signOut()}>
                   Sign out
@@ -217,14 +214,13 @@ export function App() {
             )}
             <div className="page-heading">
               <div>
-                <p className="eyebrow">{eyebrow}</p>
                 <h1>{title}</h1>
                 <p className="page-description">{description}</p>
               </div>
               {info.filters && (
                 <div className="filters">
                   <label>
-                    <span>ENVIRONMENT</span>
+                    <span>Environment</span>
                     <select
                       value={environment}
                       onChange={(e) => setEnvironment(e.target.value as Environment)}
@@ -235,7 +231,7 @@ export function App() {
                   </label>
                   {info.filters === 'environment+range' && (
                     <label>
-                      <span>DATE RANGE · UTC</span>
+                      <span>Period (UTC)</span>
                       <select value={range} onChange={(e) => setRange(e.target.value as Range)}>
                         <option value="24h">Last 24 hours</option>
                         <option value="7d">Last 7 days</option>
@@ -265,17 +261,16 @@ export function App() {
             />
             <footer>
               <span>
-                <span className="footer-logo">SIGNAL</span> Built for the people who build games.
+                <span className="footer-logo">Signal</span> Analytics for the games you build.
               </span>
               <span>
                 {preview
-                  ? 'EXAMPLE DATA'
+                  ? 'Example data'
                   : !LIVE_PAGES.includes(page)
-                    ? 'PRIVATE WORKSPACE'
+                    ? 'Private workspace'
                     : live.data?.lastReceivedAt
-                      ? 'RECEIVING DATA'
-                      : 'AWAITING DATA'}
-                <span className="footer-separator">/</span>PERSONAL PROJECT
+                      ? 'Receiving data'
+                      : 'Waiting for data'}
               </span>
             </footer>
           </main>

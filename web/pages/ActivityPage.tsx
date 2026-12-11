@@ -119,7 +119,7 @@ export function ActivityPage({ data }: { data: Overview | null }) {
             ? `Last upload: ${new Date(data.lastReceivedAt).toLocaleString()}`
             : 'No upload received yet'}
         </span>
-        <Badge>{preview ? 'EXAMPLE' : cursor ? 'BROWSING HISTORY' : '15s REFRESH'}</Badge>
+        <Badge>{preview ? 'Example' : cursor ? 'Browsing history' : 'Refreshes every 15s'}</Badge>
       </div>
       <Panel
         title="Sessions"
@@ -174,10 +174,10 @@ export function ActivityPage({ data }: { data: Overview | null }) {
           <table>
             <thead>
               <tr>
-                <th>PLAYER</th>
-                <th>SESSION START</th>
-                <th>LAST DURATION</th>
-                <th>STATUS</th>
+                <th>Player</th>
+                <th>Session start</th>
+                <th>Last duration</th>
+                <th>Status</th>
                 <th>
                   <span className="sr-only">Inspect</span>
                 </th>
@@ -245,7 +245,7 @@ export function ActivityPage({ data }: { data: Overview | null }) {
           <span>
             {preview
               ? `${sessions.length} example records`
-              : `${number(result?.total || 0)} matching visits · Page ${stack.length + 1}`}
+              : `${number(result?.total || 0)} matching visits, page ${stack.length + 1}`}
           </span>
           {!preview && (
             <div>
@@ -300,7 +300,11 @@ export function ActivityPage({ data }: { data: Overview | null }) {
             </div>
             <div className="modal-content">
               <Badge tone="blue">
-                {preview ? 'EXAMPLE RECORD' : detail.environment.toUpperCase()}
+                {preview
+                  ? 'Example record'
+                  : detail.environment === 'studio'
+                    ? 'Studio'
+                    : 'Production'}
               </Badge>
               <h3>Player {detail.playerId}</h3>
               <dl>

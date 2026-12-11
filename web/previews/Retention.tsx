@@ -71,11 +71,11 @@ export function Retention({ preview, onPreview }: Props) {
           <table className="retention-table">
             <thead>
               <tr>
-                <th>FIRST-SEEN COHORT</th>
-                <th>PLAYERS</th>
+                <th>First-seen cohort</th>
+                <th>Players</th>
                 {cohortDays.map((d) => (
                   <th key={d} className={Number(day) === d ? 'highlight-col' : ''}>
-                    DAY {d}
+                    Day {d}
                   </th>
                 ))}
               </tr>
@@ -94,9 +94,7 @@ export function Retention({ preview, onPreview }: Props) {
                       ) : (
                         <button
                           className={`heat-cell ${cell?.row === ri && cell.day === d ? 'selected' : ''}`}
-                          style={{
-                            backgroundColor: `rgba(91,139,245,${d === 0 ? 0.13 : percent(ri, d) / 38})`,
-                          }}
+                          style={heatStyle(d === 0 ? 0.13 : percent(ri, d) / 38)}
                           onClick={() => setCell({ row: ri, day: d })}
                           aria-label={`${row.label}, day ${d}: ${percent(ri, d)} percent retention`}
                         >
@@ -166,15 +164,15 @@ function RetentionSegments() {
   const [segment, setSegment] = useState('new');
   const examples: Record<string, { eligible: number; returned: number; label: string }> = {
     new: { eligible: 2000, returned: 496, label: 'All first-seen players' },
-    mobile: { eligible: 1200, returned: 264, label: 'First-seen players · mobile' },
-    desktop: { eligible: 800, returned: 232, label: 'First-seen players · desktop' },
+    mobile: { eligible: 1200, returned: 264, label: 'First-seen players, mobile' },
+    desktop: { eligible: 800, returned: 232, label: 'First-seen players, desktop' },
   };
   const d = examples[segment];
   return (
     <Panel
-      title="Segmented retention · example"
+      title="Segmented retention, example"
       subtitle="Fictional, separate release cohort: v1.4.2. Every D1 observation window is complete."
-      action={<Badge tone="purple">DESIGN PREVIEW</Badge>}
+      action={<Badge tone="purple">Design preview</Badge>}
     >
       <div className="retention-segment">
         <label className="field">
@@ -192,11 +190,20 @@ function RetentionSegments() {
         <div>
           <strong>{((d.returned / d.eligible) * 100).toFixed(1)}% D1</strong>
           <p>
-            {d.returned} / {d.eligible} returned · {d.label}
+            {d.returned} / {d.eligible} returned, {d.label}
           </p>
           <small>The all-player history below uses different example cohorts.</small>
         </div>
       </div>
     </Panel>
   );
+}
+
+/** Brick-blue cells, darker for higher retention, with text that stays readable. */
+function heatStyle(strength: number) {
+  const alpha = Math.min(1, strength);
+  return {
+    backgroundColor: `rgba(13, 105, 172, ${alpha})`,
+    color: alpha > 0.85 ? '#fff' : '#1b2a35',
+  };
 }

@@ -17,6 +17,10 @@ Collection has been exercised in a published Roblox game. Throughput has **not**
 
 **Design previews only:** player journeys and funnels, release comparisons, retention, purchases and alerts. They use clearly labeled fictional data and never write to the API.
 
+## Design
+
+The dashboard uses a "build plate" theme: content sits on white tiles over a studded baseplate, with a firm bottom edge instead of soft shadows. Colors carry meaning: blue for actions, yellow for live data, red for problems, green for improvements. The live player count is the one loud element, a yellow brick that snaps when the number changes. Layout rules live in `web/styles/app.css`; colors, type and surfaces in `web/styles/theme.css`.
+
 ## Architecture
 
 ```mermaid

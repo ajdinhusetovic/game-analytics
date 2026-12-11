@@ -13,10 +13,10 @@ export function GameStrip({ page }: { page: PageId }) {
           <Icon name="releases" size={21} />
         </div>
         <div>
-          <strong>Signal · personal analytics</strong>
+          <strong>Signal: personal analytics</strong>
           <span>Implementation status and engineering roadmap</span>
         </div>
-        <Badge tone="blue">PERSONAL PROJECT</Badge>
+        <Badge tone="blue">Personal project</Badge>
       </div>
     );
   }
@@ -30,7 +30,7 @@ export function GameStrip({ page }: { page: PageId }) {
         {preview ? (
           <>
             <strong>Example Roblox game</strong>
-            <span>Roblox experience · fictional data</span>
+            <span>Fictional data</span>
           </>
         ) : games.length ? (
           <>
@@ -46,7 +46,7 @@ export function GameStrip({ page }: { page: PageId }) {
                 </option>
               ))}
             </select>
-            <span>Roblox experience · universe {game?.universeId}</span>
+            <span>Universe {game?.universeId}</span>
           </>
         ) : (
           <>

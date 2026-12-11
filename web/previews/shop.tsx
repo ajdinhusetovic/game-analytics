@@ -20,22 +20,22 @@ export function ShopStats() {
     <section className="shop-stats" aria-label="Shop item statistics">
       <div className="analysis-section-heading">
         <div>
-          <Badge>EXAMPLE · SHOP ITEMS</Badge>
+          <Badge>Example: shop items</Badge>
           <h2>Your shop, item by item.</h2>
-          <p>Fictional last 7 days · example catalog and recorded purchases</p>
+          <p>Fictional last 7 days, example catalog and recorded purchases</p>
         </div>
       </div>
       <div className="metric-grid three">
         <Metric
           label="Recorded purchases"
           value={number(purchases)}
-          detail="All example items · repeat purchases included"
+          detail="All example items, repeat purchases included"
           icon="activity"
         />
         <Metric
           label="Recorded Robux spent"
           value={`${number(spent)} R$`}
-          detail="Gross recorded spend · not settled earnings"
+          detail="Gross recorded spend, not settled earnings"
           icon="activity"
         />
         <Metric
@@ -48,7 +48,7 @@ export function ShopStats() {
       <Panel
         title="Shop items"
         subtitle="See what you sell and how many players bought each item."
-        action={<Badge>EXAMPLE</Badge>}
+        action={<Badge>Example</Badge>}
       >
         <div className="table-toolbar">
           <label className="search-field">
@@ -90,7 +90,7 @@ export function ShopStats() {
                 <tr key={item.id}>
                   <th scope="row">
                     <strong>{item.name}</strong>
-                    <small>Example ID · {item.id}</small>
+                    <small>Example ID, {item.id}</small>
                   </th>
                   <td>{item.type}</td>
                   <td>{number(item.purchases)}</td>

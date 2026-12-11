@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 export function Icon({ name, size = 18 }: { name: string; size?: number }) {
   const paths: Record<string, React.ReactNode> = {
     overview: (
@@ -198,15 +198,36 @@ export function Metric({
   detail,
   change,
   icon = 'clock',
+  live = false,
 }: {
   label: string;
   value: string | number;
   detail: string;
   change?: string;
   icon?: string;
+  /** The live-players brick: yellow, with studs, and it snaps when the value changes. */
+  live?: boolean;
 }) {
+  const [snap, setSnap] = useState(false);
+  const previous = useRef(value);
+  useEffect(() => {
+    if (!live || previous.current === value) return;
+    previous.current = value;
+    setSnap(true);
+    const timer = setTimeout(() => setSnap(false), 400);
+    return () => clearTimeout(timer);
+  }, [live, value]);
+
   return (
-    <article className="panel metric">
+    <article className={`panel metric${live ? ' live' : ''}${snap ? ' snap' : ''}`}>
+      {live && (
+        <span className="studs" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
       <div className="metric-label">
         {label}
         <Icon name={icon} size={16} />

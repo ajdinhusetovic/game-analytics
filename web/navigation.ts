@@ -20,7 +20,7 @@ type PageInfo = {
   preview?: boolean;
   /** Uses the environment and date filters. */
   filters?: 'environment' | 'environment+range';
-  heading: [eyebrow: string, title: string, description: string];
+  heading: [title: string, description: string];
 };
 
 export const pages: PageInfo[] = [
@@ -28,47 +28,31 @@ export const pages: PageInfo[] = [
     id: 'overview',
     name: 'Overview',
     icon: 'overview',
-    group: 'YOUR GAME',
+    group: 'Your game',
     filters: 'environment+range',
-    heading: [
-      'YOUR GAME. IN FOCUS.',
-      'Mission control.',
-      'Your players have a story. Find the next chapter worth improving.',
-    ],
+    heading: ['Overview', 'How your game is doing now, and over the period you pick.'],
   },
   {
     id: 'activity',
     name: 'Live activity',
     icon: 'activity',
     filters: 'environment+range',
-    heading: [
-      'A DIRECT LINE TO YOUR GAME',
-      'Watch the signal.',
-      'Inspect recent sessions and verify your collection is working.',
-    ],
+    heading: ['Live activity', 'Every visit as it arrives. Use it to check that collection works.'],
   },
   {
     id: 'connect',
     name: 'Connect your game',
     icon: 'setup',
-    heading: [
-      'YOUR FIRST SIGNAL STARTS HERE',
-      'Connect. Play. Learn.',
-      'Install one server script and verify that your game is sending sessions.',
-    ],
+    heading: ['Connect your game', 'Install one server script, then check that sessions arrive.'],
   },
   {
     id: 'journey',
     name: 'Player journey',
     icon: 'journey',
-    group: 'DESIGN PREVIEWS',
+    group: 'Design previews',
     preview: true,
     filters: 'environment+range',
-    heading: [
-      'FROM FIRST JOIN TO FIRST WIN',
-      'Every step matters.',
-      'Understand where new players make progress—and where they stop.',
-    ],
+    heading: ['Player journey', 'Where new players make progress, and where they stop.'],
   },
   {
     id: 'releases',
@@ -76,11 +60,7 @@ export const pages: PageInfo[] = [
     icon: 'releases',
     preview: true,
     filters: 'environment',
-    heading: [
-      'SHIP. MEASURE. ITERATE.',
-      'Make every update count.',
-      'Compare releases and find the changes worth investigating.',
-    ],
+    heading: ['Releases', 'Compare updates and find the changes worth a closer look.'],
   },
   {
     id: 'retention',
@@ -88,11 +68,7 @@ export const pages: PageInfo[] = [
     icon: 'retention',
     preview: true,
     filters: 'environment',
-    heading: [
-      'GIVE THEM A REASON TO RETURN',
-      'The next visit matters.',
-      'See which first-time players come back to your game.',
-    ],
+    heading: ['Retention', 'Which first-time players come back.'],
   },
   {
     id: 'sales',
@@ -100,54 +76,34 @@ export const pages: PageInfo[] = [
     icon: 'activity',
     preview: true,
     filters: 'environment',
-    heading: [
-      'FROM OFFER TO PURCHASE',
-      'Your game’s purchases.',
-      'Track recorded purchases and understand the steps that lead to them.',
-    ],
+    heading: ['Purchases', 'Recorded purchases and the steps that lead to them.'],
   },
   {
     id: 'alerts',
-    name: 'Alerts & reports',
+    name: 'Alerts',
     icon: 'bolt',
     preview: true,
     filters: 'environment',
-    heading: [
-      'LET YOUR GAME KEEP YOU INFORMED',
-      'Stay in the loop.',
-      'Monitor the metrics that matter and get a regular briefing.',
-    ],
+    heading: ['Alerts and reports', 'Rules that watch your numbers, and a regular summary.'],
   },
   {
     id: 'games',
     name: 'Games',
     icon: 'releases',
-    group: 'WORKSPACE',
-    heading: [
-      'EVERY GAME, ITS OWN KEY',
-      'Your games.',
-      'Register Roblox experiences, manage their ingestion keys and remove their data.',
-    ],
+    group: 'Workspace',
+    heading: ['Games', 'Register Roblox experiences, manage their keys, or remove their data.'],
   },
   {
     id: 'project',
-    name: 'Project & roadmap',
+    name: 'Roadmap',
     icon: 'setup',
-    heading: [
-      'BUILT. MEASURED. UNDERSTOOD.',
-      'A personal game observatory.',
-      'A working collection pipeline, honest examples, and a focused engineering roadmap.',
-    ],
+    heading: ['Project and roadmap', 'What works today, what is a preview, and what comes next.'],
   },
   {
     id: 'settings',
     name: 'Settings',
     icon: 'settings',
-    heading: [
-      'MAKE IT YOUR WORKSPACE',
-      'Behind the scenes.',
-      'Your account, invitations for friends, and how long data is kept.',
-    ],
+    heading: ['Settings', 'Your account, invites for friends, and how long data is kept.'],
   },
 ];
 

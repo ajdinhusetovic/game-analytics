@@ -58,8 +58,8 @@ export function AuthScreen({
             <Icon name="activity" size={24} />
           </span>
           <span>
-            SIGNAL<span className="brand-beta">ALPHA</span>
-            <small>GAME INTELLIGENCE</small>
+            Signal<span className="brand-beta">alpha</span>
+            <small>Game analytics</small>
           </span>
         </div>
 

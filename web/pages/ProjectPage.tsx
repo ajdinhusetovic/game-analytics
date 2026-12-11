@@ -4,36 +4,36 @@ import '../styles/project.css';
 const capabilities = [
   {
     name: 'Session collection',
-    status: 'WORKING',
+    status: 'Working',
     detail:
       'Server-side joins, heartbeats and leaves. Stable event IDs, bounded retries and acknowledgements after database commit.',
   },
   {
     name: 'Overview & session browser',
-    status: 'WORKING',
+    status: 'Working',
     detail:
       'SQL aggregates, 24-hour / 7-day / 30-day filters, previous periods, data freshness and paginated session records.',
   },
   {
     name: 'Studio / Production separation',
-    status: 'WORKING',
+    status: 'Working',
     detail: 'Testing and published gameplay use separate environments within each registered game.',
   },
   {
     name: 'Journeys, releases & retention',
-    status: 'PREVIEW',
+    status: 'Preview',
     detail:
       'Interactive fictional examples. Their calculations and collection paths are not connected to real gameplay yet.',
   },
   {
     name: 'Purchases & notifications',
-    status: 'PREVIEW',
+    status: 'Preview',
     detail:
       'Example item statistics, funnels and alert controls. No purchase data is collected and no notifications are sent.',
   },
   {
     name: 'Accounts & multiple games',
-    status: 'WORKING',
+    status: 'Working',
     detail:
       'Invite-only accounts, a game registry with hashed per-game ingestion keys, key rotation and reports scoped to each game’s owner.',
   },
@@ -81,9 +81,9 @@ export function ProjectPage() {
             <article key={item.name}>
               <Badge
                 tone={
-                  item.status === 'WORKING'
+                  item.status === 'Working'
                     ? 'green'
-                    : item.status === 'PREVIEW'
+                    : item.status === 'Preview'
                       ? 'purple'
                       : 'neutral'
                 }
@@ -98,7 +98,7 @@ export function ProjectPage() {
       </Panel>
       <Panel
         title="From gameplay to a useful report"
-        subtitle="React + TypeScript + Vite · Node.js + Fastify · PostgreSQL · Luau"
+        subtitle="React + TypeScript + Vite, Node.js + Fastify, PostgreSQL, Luau"
       >
         <ol className="project-pipeline">
           <li>

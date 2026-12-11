@@ -21,14 +21,14 @@ export function Releases({ preview, onPreview }: Props) {
   const metrics = [
     { label: 'Average completed session', a: a.avg, b: b.avg, format: duration, unit: ' seconds' },
     {
-      label: 'Early departures · under 1 minute',
+      label: 'Early departures, under 1 minute',
       a: a.shortSessionPercent,
       b: b.shortSessionPercent,
       format: (v: number) => `${v}%`,
       unit: ' pp',
     },
     {
-      label: 'D1 retention · matured cohort',
+      label: 'D1 retention, matured cohort',
       a: a.d1,
       b: b.d1,
       format: (v: number) => `${v}%`,
@@ -45,7 +45,7 @@ export function Releases({ preview, onPreview }: Props) {
           </span>
         </div>
         <label>
-          RELEASE
+          Release
           <select
             value={current}
             onChange={(e) => {
@@ -61,7 +61,7 @@ export function Releases({ preview, onPreview }: Props) {
         </label>
         <span className="compare-vs">vs.</span>
         <label>
-          BASELINE
+          Baseline
           <select value={baseline} onChange={(e) => setBaseline(e.target.value)}>
             {versions
               .filter((v) => v.id !== current)
@@ -76,11 +76,11 @@ export function Releases({ preview, onPreview }: Props) {
           <Badge tone="blue">{a.id}</Badge>
           <h2>{a.name}</h2>
           <p>
-            {number(a.players)} eligible first-seen players · Illustrative first 24 hours after
+            {number(a.players)} eligible first-seen players, illustrative first 24 hours after
             release
           </p>
         </div>
-        <Badge>COMPARED WITH {b.id}</Badge>
+        <Badge>Compared with {b.id}</Badge>
       </div>
       <div className="metric-grid three">
         {metrics.map((m) => (
@@ -96,16 +96,16 @@ export function Releases({ preview, onPreview }: Props) {
       <Panel
         title="What changed?"
         subtitle="Comparable example windows. D1 uses only cohorts whose next calendar day has ended."
-        action={<Badge tone="purple">EXAMPLE ANALYSIS</Badge>}
+        action={<Badge tone="purple">Example analysis</Badge>}
       >
         <div className="comparison-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>METRIC</th>
+                <th>Metric</th>
                 <th>{a.id}</th>
                 <th>{b.id}</th>
-                <th>OBSERVED DIFFERENCE</th>
+                <th>Observed difference</th>
               </tr>
             </thead>
             <tbody>
@@ -133,7 +133,7 @@ export function Releases({ preview, onPreview }: Props) {
       </Panel>
       <div className="section-heading">
         <div>
-          <span className="eyebrow">YOUR RELEASE TIMELINE</span>
+          <span className="eyebrow">Your release timeline</span>
           <h2>A history of getting better</h2>
         </div>
       </div>
@@ -154,7 +154,7 @@ export function Releases({ preview, onPreview }: Props) {
               <span className="release-version">{v.id}</span>
               <h3>{v.name}</h3>
               <p>
-                Example release {i + 1} · {number(v.players)} eligible players
+                Example release {i + 1}, {number(v.players)} eligible players
               </p>
             </div>
             <span className="release-date">

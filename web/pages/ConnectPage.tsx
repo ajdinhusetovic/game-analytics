@@ -56,7 +56,7 @@ export function ConnectPage({ connected }: { connected: boolean }) {
           >
             <span>{i === 1 && connected ? <Icon name="check" size={14} /> : i + 1}</span>
             <div>
-              <small>STEP 0{i + 1}</small>
+              <small>Step {i + 1}</small>
               <strong>{item.label}</strong>
             </div>
             {i < steps.length - 1 && <Icon name="arrow" size={15} />}
@@ -79,7 +79,7 @@ export function ConnectPage({ connected }: { connected: boolean }) {
           </div>
         </Panel>
         <div className="setup-side">
-          <span className="eyebrow">A GOOD FIRST CONNECTION</span>
+          <span className="eyebrow">A good first connection</span>
           <h2>
             Small steps.
             <br />
@@ -250,7 +250,7 @@ function MilestonesStep() {
           <div>
             <span className="step-number">0{i + 1}</span>
             <strong>{event.replaceAll('_', ' ')}</strong>
-            <Badge>PLANNED</Badge>
+            <Badge>Planned</Badge>
           </div>
           <code>Analytics:milestone(player, "{event}")</code>
           <p>

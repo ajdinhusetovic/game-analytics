@@ -138,7 +138,7 @@ export function Journey({ preview, onPreview, range }: Props) {
         </Panel>
         <Panel className="step-detail">
           <span className="eyebrow">
-            STEP 0{selected + 1} / {journeySteps.length}
+            Step {selected + 1} of {journeySteps.length}
           </span>
           <h2>{step.name}</h2>
           <div className="detail-number">

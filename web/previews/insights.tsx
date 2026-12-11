@@ -30,9 +30,9 @@ export function PurchaseAnalysis() {
     <>
       <div className="analysis-section-heading">
         <div>
-          <Badge tone="purple">EXAMPLE · PURCHASE FUNNEL</Badge>
+          <Badge tone="purple">Example: purchase funnel</Badge>
           <h2>Find the gap before the purchase.</h2>
-          <p>Fictional last 7 days · ordered steps within the same session · production example</p>
+          <p>Fictional last 7 days, ordered steps within the same session, production example</p>
         </div>
         <label className="analysis-select">
           Example offer
@@ -53,21 +53,21 @@ export function PurchaseAnalysis() {
         <Metric
           label="Recorded purchases"
           value={number(data.purchases)}
-          detail={`${number(data.buyers)} buyers · includes repeat purchases`}
+          detail={`${number(data.buyers)} buyers, includes repeat purchases`}
           icon="players"
         />
         <Metric
           label="Recorded Robux spent"
           value={`${number(data.robux)} R$`}
-          detail="Gross recorded spend · not settled earnings"
+          detail="Gross recorded spend, not settled earnings"
           icon="activity"
         />
       </div>
       <div className="analysis-analysis-grid">
         <Panel
-          title={`${data.name} · purchase funnel`}
+          title={`${data.name}, purchase funnel`}
           subtitle="Select a step to see how it is measured."
-          action={<Badge>EXAMPLE</Badge>}
+          action={<Badge>Example</Badge>}
         >
           <div className="analysis-funnel">
             {rows.map((row, i) => (
@@ -133,7 +133,7 @@ export function AlertPreview() {
     <>
       <div className="analysis-section-heading">
         <div>
-          <Badge tone="purple">EXAMPLE · AUTOMATION</Badge>
+          <Badge tone="purple">Example: automation</Badge>
           <h2>Set a rule. Get your time back.</h2>
           <p>Try the controls locally. No rule is saved and no messages are sent.</p>
         </div>
@@ -209,7 +209,7 @@ export function AlertPreview() {
           </div>
         </Panel>
         <Panel className="analysis-report">
-          <Badge tone="purple">SCHEDULED REPORT · CONCEPT</Badge>
+          <Badge tone="purple">Scheduled report: concept</Badge>
           <h3>Your weekly game briefing.</h3>
           <p>
             A recurring summary of sessions, retention, tracked purchases and the releases you’re
@@ -218,12 +218,12 @@ export function AlertPreview() {
           <label className="analysis-toggle">
             <span>
               <strong>Weekly report</strong>
-              <small>Mondays · 09:00 UTC · example schedule</small>
+              <small>Mondays, 09:00 UTC, example schedule</small>
             </span>
             <input type="checkbox" checked={report} onChange={(e) => setReport(e.target.checked)} />
           </label>
           <div className="analysis-report-paper">
-            <span className="eyebrow">EXAMPLE BRIEFING</span>
+            <span className="eyebrow">Example briefing</span>
             <strong>Your game, this week.</strong>
             <p>
               2,000 players saw the Starter bundle.
@@ -273,10 +273,10 @@ export function GameplayAnalysis() {
     <>
       <div className="analysis-section-heading">
         <div>
-          <Badge tone="purple">EXAMPLE · GAMEPLAY</Badge>
+          <Badge tone="purple">Example: gameplay</Badge>
           <h2>What changed in the player journey?</h2>
           <p>
-            v1.4.2 vs. v1.4.1 · 2,000 eligible first-seen players per release · full 20-minute
+            v1.4.2 vs. v1.4.1, 2,000 eligible first-seen players per release, full 20-minute
             observation window
           </p>
         </div>
@@ -294,9 +294,9 @@ export function GameplayAnalysis() {
 
       <div className="analysis-analysis-grid">
         <Panel
-          title={`${d.name} · release comparison`}
+          title={`${d.name}, release comparison`}
           subtitle="Select a milestone. Purple shows v1.4.2; the marker shows v1.4.1."
-          action={<Badge tone="purple">EXAMPLE</Badge>}
+          action={<Badge tone="purple">Example</Badge>}
         >
           <div className="analysis-funnel">
             {d.steps.map((name, i) => (
@@ -319,7 +319,7 @@ export function GameplayAnalysis() {
           </div>
         </Panel>
         <Panel className="analysis-detail">
-          <Badge tone="purple">EXAMPLE · MILESTONE CHANGE</Badge>
+          <Badge tone="purple">Example: milestone change</Badge>
           <h3>{d.steps[selected]}</h3>
           <strong className="analysis-detail-value">
             {(d.current[selected] / 20).toFixed(1)}%
@@ -371,7 +371,7 @@ export function GameplayAnalysis() {
       >
         <div className="analysis-readiness">
           <div>
-            <Badge tone="purple">PLANNED · SEGMENTS</Badge>
+            <Badge tone="purple">Planned: segments</Badge>
             <h3>Who experienced the change?</h3>
             <p>
               Compare new versus returning players, or tracked device and custom attributes, using
@@ -379,7 +379,7 @@ export function GameplayAnalysis() {
             </p>
           </div>
           <div>
-            <Badge tone="purple">PLANNED · SEGMENTED RETENTION</Badge>
+            <Badge tone="purple">Planned: segmented retention</Badge>
             <h3>Did those players return?</h3>
             <p>
               Follow eligible first-seen cohorts by release or segment. D1 and D7 remain pending

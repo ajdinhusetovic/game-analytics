@@ -152,11 +152,11 @@ function GameRow({
         <div>
           <strong>{game.name}</strong>
           <span>
-            Universe {game.universeId} · key <code>{game.keyPrefix}…</code> · issued{' '}
+            Universe {game.universeId}, key <code>{game.keyPrefix}…</code>, issued{' '}
             {new Date(game.keyCreatedAt).toLocaleDateString()}
           </span>
         </div>
-        {game.legacyKeyActive && <Badge tone="amber">LEGACY KEY ACTIVE</Badge>}
+        {game.legacyKeyActive && <Badge tone="amber">Legacy key active</Badge>}
         <div className="game-row-actions">
           <button
             className="button small"

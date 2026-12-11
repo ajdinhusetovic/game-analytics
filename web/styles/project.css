@@ -1,11 +1,7 @@
+/* Layout only: sizes, grids and spacing. Colors, type and borders live in theme.css. */
 .preview-nav-tag {
   margin-left: auto;
-  font: 10px var(--mono);
   padding: 3px 5px;
-  background: #232b3c;
-  color: #bacbe5;
-  border: 1px solid #3d4e69;
-  border-radius: 4px;
 }
 .project-status {
   display: grid;
@@ -28,7 +24,6 @@
 .project-status li {
   font-size: 15px;
   line-height: 1.85;
-  color: #a9bdd9;
 }
 .project-pipeline {
   display: grid;
@@ -44,13 +39,10 @@
 }
 .project-pipeline strong {
   display: block;
-  color: #dbe7fc;
   margin-bottom: 9px;
 }
 .project-pipeline strong:before {
   content: '0' counter(pipeline) ' / ';
-  font: 13px var(--mono);
-  color: #8eb4ff;
 }
 .project-notes {
   padding: 0 24px 26px;
@@ -75,7 +67,6 @@
 }
 .project-roadmap h3 {
   font-size: 18px;
-  color: #dbe7fc;
   margin-bottom: 6px;
 }
 .project-roadmap .step-number {
@@ -99,4 +90,19 @@
   .preview-nav-tag {
     font-size: 9px;
   }
+}
+
+/* ---------------------------------------------------------------- Theme */
+
+.project-status p,
+.project-status li {
+  color: var(--ink-2);
+}
+.project-pipeline strong,
+.project-roadmap h3 {
+  color: var(--ink);
+}
+.project-pipeline strong:before {
+  font-weight: 800;
+  color: var(--blue);
 }

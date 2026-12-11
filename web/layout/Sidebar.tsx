@@ -14,8 +14,8 @@ export function Sidebar({ page, open }: { page: PageId; open: boolean }) {
           <Icon name="activity" size={24} />
         </span>
         <span>
-          SIGNAL<span className="brand-beta">ALPHA</span>
-          <small>GAME INTELLIGENCE</small>
+          Signal<span className="brand-beta">alpha</span>
+          <small>Game analytics</small>
         </span>
       </a>
       <div className="workspace-card">
@@ -38,19 +38,14 @@ export function Sidebar({ page, open }: { page: PageId; open: boolean }) {
             >
               <Icon name={item.icon} size={17} />
               {item.name}
-              {item.preview && <span className="preview-nav-tag">PREVIEW</span>}
+              {item.preview && <span className="preview-nav-tag">preview</span>}
             </a>
           </Fragment>
         ))}
       </nav>
-      <div className="sidebar-note">
-        <Icon name="bolt" />
-        <strong>Build something they return to.</strong>
-        <p>A better next release starts with a little more understanding.</p>
-      </div>
       <div className="sidebar-footer">
         <span className="status-dot" />
-        Personal project<span>v0.4</span>
+        Personal project<span>v0.5</span>
       </div>
     </aside>
   );

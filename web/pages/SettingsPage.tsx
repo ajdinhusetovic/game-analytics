@@ -44,7 +44,7 @@ function AccountSettings() {
             <dt>Role</dt>
             <dd>
               <Badge tone={user.isOwner ? 'blue' : 'neutral'}>
-                {user.isOwner ? 'WORKSPACE OWNER' : 'MEMBER'}
+                {user.isOwner ? 'Workspace owner' : 'Member'}
               </Badge>
             </dd>
           </div>
